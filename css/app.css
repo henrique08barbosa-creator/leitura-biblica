@@ -1,4 +1,4 @@
-/* Leitura Bíblica: estilos. Cores no :root (claro/escuro). */
+/* BibleTrack: estilos. Cores no :root (claro/escuro). */
 :root{--bg:#fff;--fg:#0a0a0a;--card:#fff;--mut:#f4f4f5;--mf:#737373;--bd:#e5e5e5;--ac:#b45309;--dg:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0a0a;--fg:#fafafa;--card:#111;--mut:#1f1f1f;--mf:#a3a3a3;--bd:#262626;--ac:#f59e0b}}
 :root[data-theme=dark]{--bg:#0a0a0a;--fg:#fafafa;--card:#111;--mut:#1f1f1f;--mf:#a3a3a3;--bd:#262626;--ac:#f59e0b}
@@ -92,3 +92,4 @@ dialog::backdrop{background:#0008}
 @media(prefers-reduced-motion:reduce){.sh-in,.sh-ear,.sh-lid{animation:none!important}}
 
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.marca{text-align:center;margin:0 0 12px;font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1.1}

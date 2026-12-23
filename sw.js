@@ -1,5 +1,5 @@
 // Deixa o app funcionar sem internet. Ao mudar qualquer arquivo, aumente VERSAO para os aparelhos atualizarem.
-const VERSAO="bibletrack-1";
+const VERSAO="bibletrack-2";
 const ARQUIVOS=[
  "./",
  "css/app.css",
@@ -11,9 +11,10 @@ const ARQUIVOS=[
  "js/mascote.js",
  "js/telas.js",
  "js/main.js",
- "img/icone-180.png",
- "img/icone-192.png",
- "img/icone-512.png",
+ "img/bibletrack-180.png",
+ "img/bibletrack-192.png",
+ "img/bibletrack-512.png",
+ "img/bibletrack-android-512.png",
  "img/ovelha-1.webp",
  "img/ovelha-2.webp",
  "img/ovelha-3.webp",
