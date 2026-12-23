@@ -5,7 +5,7 @@ function render(){document.documentElement.dataset.theme=S.prefs.theme==="auto"?
   app.innerHTML={home,prog:progress,goal:goals,cfg:settings}[tab]();Ov.monta()}
 function abrirLivro(id){openB=id;if(S.prefs.filter!=="all"&&S.prefs.filter!==status(BOOKS[id]))S.prefs.filter="all";render();const e=document.getElementById("livro"+id);if(e)e.scrollIntoView({block:"start"})}
 function continuar(){const p=proximo();if(!p)return"";
-  return`<div class="card cont"><button class="ct" onclick="abrirLivro(${p.b.id})"><span class="mut">Último lido: ${rf(...p.ult)}</span><b>Próximo: ${p.b.name} ${p.c}</b></button><button class="btn" aria-label="Marcar ${p.b.name} ${p.c} como lido" onclick="toggle(${p.b.id},${p.c})">Já li</button></div>`}
+  return`<button class="cont" aria-label="Último lido: ${rf(...p.ult)}. Abrir ${p.b.name}" onclick="abrirLivro(${p.b.id})"><span class="mut">Último lido</span><b>${rf(...p.ult)}</b><span class="mut" aria-hidden="true">›</span></button>`}
 function home(){const F=[["all","Todos"],["not_started","Não iniciados"],["in_progress","Em andamento"],["completed","Concluídos"]];
   const de=nt=>BOOKS.filter(b=>b.nt===nt&&(S.prefs.filter==="all"||status(b)===S.prefs.filter)&&!(S.prefs.hide&&status(b)==="completed")).map(card).join(""),a=de(false),n=de(true);
   return`<div class="marca">BibleTrack</div>${msgCard()}${continuar()}<h1>Biblioteca</h1>

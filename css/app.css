@@ -73,11 +73,6 @@ dialog::backdrop{background:#0008}
 @keyframes ov-corpo{50%{transform:scale(1.006,1.012)}}
 @keyframes ov-cab{50%{transform:translateY(-3.5px)}}
 @media(prefers-reduced-motion:reduce){.ov-corpo,.ov-cab{animation:none}}
-.cont{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:8px 8px 8px 14px}
-.ct{all:unset;flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:1px}
-.ct b{font-size:15px}
-.cont .btn{flex:none;padding:10px 16px;font-size:14px}
-.ct:focus-visible{outline:2px solid var(--ac);outline-offset:4px;border-radius:6px}
 [hidden]{display:none!important}
 .book{scroll-margin-top:calc(12px + env(safe-area-inset-top,0px))}
 #toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);background:var(--fg);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;font-size:14px;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;z-index:5}
@@ -86,3 +81,6 @@ dialog::backdrop{background:#0008}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button{touch-action:manipulation}
+.cont{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:8px 0 0;padding:6px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);cursor:pointer;text-align:left;font-size:14px}
+.cont b{flex:1;min-width:0}
+.cont .mut:last-child{font-size:18px;line-height:1}
