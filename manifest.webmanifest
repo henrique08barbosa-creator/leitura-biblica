@@ -7,11 +7,11 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f59e0b",
+  "background_color": "#0a0a0a",
   "theme_color": "#ffffff",
   "icons": [
-    {"src": "img/bibletrack-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "img/bibletrack-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "img/bibletrack-android-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "img/icone-preto-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "img/icone-preto-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icone-preto-android-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
