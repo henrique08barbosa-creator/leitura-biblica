@@ -1,21 +1,16 @@
 // ===== Telas =====
 const TABS=[["home","Biblioteca"],["goal","Metas"],["prog","Progresso"],["cfg","Config."]];
 function render(){document.documentElement.dataset.theme=S.prefs.theme==="auto"?"":S.prefs.theme;
-  nav.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="if(tab!=='${t[0]}')POSE=(POSE+1)%3;tab='${t[0]}';busca='';render();scrollTo(0,0);if(tab==='home')Ov.falar(MSG.t)"><b>${ic(t[0],tab===t[0])}</b>${t[1]}</button>`).join("");
+  nav.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="if(tab!=='${t[0]}')POSE=(POSE+1)%3;tab='${t[0]}';render();scrollTo(0,0);if(tab==='home')Ov.falar(MSG.t)"><b>${ic(t[0],tab===t[0])}</b>${t[1]}</button>`).join("");
   app.innerHTML={home,prog:progress,goal:goals,cfg:settings}[tab]();Ov.monta()}
-let busca="";
-function lista(){const q=norm(busca.trim()),ok=b=>q?norm(b.name).includes(q):(S.prefs.filter==="all"||status(b)===S.prefs.filter)&&!(S.prefs.hide&&status(b)==="completed");
-  const de=nt=>BOOKS.filter(b=>b.nt===nt&&ok(b)).map(card).join(""),a=de(false),n=de(true);
-  return`${a?`<h2>Antigo Testamento</h2>${a}`:""}${n?`<h2>Novo Testamento</h2>${n}`:""}${a||n?"":`<div class="hint">${q?"Nenhum livro com esse nome.":"Nenhum livro corresponde a este filtro."}</div>`}`}
-function buscar(v){busca=v;document.getElementById("lista").innerHTML=lista();document.getElementById("filtros").hidden=!!v.trim()}
-function abrirLivro(id){busca="";openB=id;if(S.prefs.filter!=="all"&&S.prefs.filter!==status(BOOKS[id]))S.prefs.filter="all";render();const e=document.getElementById("livro"+id);if(e)e.scrollIntoView({block:"start"})}
-function continuar(){const p=proximo();if(!p)return"";const n=rs(p.b.id).size;
-  return`<div class="card cont"><button class="ct" onclick="abrirLivro(${p.b.id})"><span class="mut">Continuar de onde parou</span><b>${p.b.name} ${p.c}</b><span class="mut">${n} de ${p.b.ch} capítulos lidos</span></button><button class="btn" onclick="toggle(${p.b.id},${p.c})">Li este capítulo</button></div>`}
+function abrirLivro(id){openB=id;if(S.prefs.filter!=="all"&&S.prefs.filter!==status(BOOKS[id]))S.prefs.filter="all";render();const e=document.getElementById("livro"+id);if(e)e.scrollIntoView({block:"start"})}
+function continuar(){const p=proximo();if(!p)return"";
+  return`<div class="card cont"><button class="ct" onclick="abrirLivro(${p.b.id})"><span class="mut">Último lido: ${rf(...p.ult)}</span><b>Próximo: ${p.b.name} ${p.c}</b></button><button class="btn" aria-label="Marcar ${p.b.name} ${p.c} como lido" onclick="toggle(${p.b.id},${p.c})">Já li</button></div>`}
 function home(){const F=[["all","Todos"],["not_started","Não iniciados"],["in_progress","Em andamento"],["completed","Concluídos"]];
+  const de=nt=>BOOKS.filter(b=>b.nt===nt&&(S.prefs.filter==="all"||status(b)===S.prefs.filter)&&!(S.prefs.hide&&status(b)==="completed")).map(card).join(""),a=de(false),n=de(true);
   return`<div class="marca">BibleTrack</div>${msgCard()}${continuar()}<h1>Biblioteca</h1>
-<input id="busca" type="search" placeholder="Buscar livro" aria-label="Buscar livro" autocomplete="off" autocorrect="off" enterkeyhint="search" value="${esc(busca)}" oninput="buscar(this.value)" onkeydown="if(event.key==='Enter')this.blur()">
-<div class="chips" id="filtros" ${busca.trim()?"hidden":""}>${F.map(f=>`<button class="chip ${S.prefs.filter===f[0]?"on":""}" onclick="S.prefs.filter='${f[0]}';Store.save();render()">${f[1]}</button>`).join("")}<button class="chip ${S.prefs.hide?"on":""}" onclick="S.prefs.hide=!S.prefs.hide;Store.save();render()">Ocultar concluídos</button></div>
-<div id="lista">${lista()}</div>`}
+<div class="chips">${F.map(f=>`<button class="chip ${S.prefs.filter===f[0]?"on":""}" onclick="S.prefs.filter='${f[0]}';Store.save();render()">${f[1]}</button>`).join("")}<button class="chip ${S.prefs.hide?"on":""}" onclick="S.prefs.hide=!S.prefs.hide;Store.save();render()">Ocultar concluídos</button></div>
+${a?`<h2>Antigo Testamento</h2>${a}`:""}${n?`<h2>Novo Testamento</h2>${n}`:""}${a||n?"":'<div class="hint">Nenhum livro corresponde a este filtro.</div>'}`}
 function card(b){const s=rs(b.id),n=s.size,p=Math.round(n/b.ch*100),o=openB===b.id,full=n>=b.ch;
   return`<div class="card book" id="livro${b.id}"><button class="fin ${full?"on":""}" title="${full?"Livro lido inteiro":"Marcar o livro inteiro como lido"}" aria-label="${full?"Livro lido inteiro":"Marcar o livro inteiro como lido"}" onclick="markAll(${b.id})">✓</button><button class="bh" onclick="openB=${o?"null":b.id};render()"><b>${b.name}</b><div class="mut">${n} de ${b.ch} capítulos lidos — ${p}%</div><div class="bar"><i style="width:${p}%"></i></div></button>${o?`
 <div class="qk">${[1,4,10].map(k=>`<button class="chip" onclick="shortcut(${b.id},${k})">+${k}</button>`).join("")}<button class="chip w" onclick="askLast(${b.id})">✎ Último capítulo</button></div>

@@ -15,5 +15,5 @@ function log(b,c,t,m){S.hist.push({b,c,t,m,d:new Date().toISOString()})}
 function lastConsec(set){let l=0;while(set.has(l+1))l++;return l}
 const aviso=t=>modal(`<p class="msg">${t}</p>`,[["Entendi","",()=>dlg.close()]]);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const rf=(b,c)=>BOOKS[b].name+" "+c;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];

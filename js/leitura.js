@@ -23,9 +23,9 @@ function status(b){const n=rs(b.id).size;return n===0?"not_started":n>=b.ch?"com
 function marcas(){const vivas=new Set(),ult={};S.hist.forEach(h=>{const k=h.b+"-"+h.c;if(h.t==="mark"){vivas.add(h);ult[k]=h}else if(ult[k]){if(day(ult[k].d)===day(h.d))vivas.delete(ult[k]);delete ult[k]}});return[...vivas]}
 /* Onde continuar: o livro da última leitura; se já acabou, o próximo livro com capítulo por ler */
 function proximo(){if(!Object.values(S.read).some(a=>a.length))return null;const m=marcas().filter(h=>rs(h.b).has(h.c)),u=m[m.length-1];
-  let b=u?u.b:(BOOKS.find(x=>status(x)==="in_progress")||{id:0}).id;
+  const ini=BOOKS.find(x=>status(x)==="in_progress")||[...BOOKS].reverse().find(x=>rs(x.id).size),ult=u?[u.b,u.c]:[ini.id,Math.max(...S.read[ini.id])],b=ult[0];
   for(let i=0;i<BOOKS.length;i++){const k=BOOKS[(b+i)%BOOKS.length],s=rs(k.id);if(s.size>=k.ch)continue;
-    let c=i===0&&u?u.c+1:1;while(c<=k.ch&&s.has(c))c++;if(c>k.ch){c=1;while(s.has(c))c++}return{b:k,c}}return null}
+    let c=i===0?ult[1]+1:1;while(c<=k.ch&&s.has(c))c++;if(c>k.ch){c=1;while(s.has(c))c++}return{b:k,c,ult}}return null}
 function stats(){const m=marcas(),now=Date.now(),td=day(now),ago=n=>now-n*864e5;
   const l7=m.filter(h=>new Date(h.d)>=ago(7)).length,m30=m.filter(h=>new Date(h.d)>=ago(30)),l30=m30.length;
   const rd=new Set(m30.map(h=>day(h.d))).size,all=[...new Set(m.map(h=>day(h.d)))].sort();let mx=all.length?1:0,cur=1;
