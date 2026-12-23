@@ -20,41 +20,38 @@ function card(b){const s=rs(b.id),n=s.size,p=Math.round(n/b.ch*100),o=openB===b.
   return`<div class="card book" id="livro${b.id}"><button class="fin ${full?"on":""}" title="${full?"Livro lido inteiro":"Marcar o livro inteiro como lido"}" aria-label="${full?"Livro lido inteiro":"Marcar o livro inteiro como lido"}" onclick="markAll(${b.id})">✓</button><button class="bh" onclick="openB=${o?"null":b.id};render()"><b>${b.name}</b><div class="mut">${n} de ${b.ch} capítulos lidos — ${p}%</div><div class="bar"><i style="width:${p}%"></i></div></button>${o?`
 <div class="qk">${[1,4,10].map(k=>`<button class="chip" onclick="shortcut(${b.id},${k})">+${k}</button>`).join("")}<button class="chip w" onclick="askLast(${b.id})">✎ Último capítulo</button></div>
 <div class="grid">${Array.from({length:b.ch},(_,i)=>`<button class="ch ${s.has(i+1)?"r":""}" aria-label="Capítulo ${i+1}" onclick="toggle(${b.id},${i+1})">${i+1}</button>`).join("")}</div>`:""}</div>`}
-const st=(l,v,s="")=>`<div class="card"><div class="big">${v}</div><div class="mut">${l}</div><div class="mut">${s}</div></div>`;
+const fs2=d=>new Date(d).toLocaleDateString("pt-BR",{day:"numeric",month:"short",year:"numeric"}).replace(/ de /g," ").replace(".",""),nf=x=>x.toFixed(1).replace(".",",").replace(",0","");
+const diasT=n=>n+(n===1?" dia":" dias");
+const cel=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,lin=(l,v,s="")=>`<div class="lin"><span>${l}${s?`<small>${s}</small>`:""}</span><b>${v}</b></div>`;
 function progress(){const p=prog(),s=stats();
-  return hdr("Progresso","Acompanhe seu ritmo de leitura.","f1")+`
+  return hdr("Progresso","Acompanhe seu ritmo de leitura.")+`
 <div class="card"><div class="row"><span class="mut">Progresso da Bíblia</span><span class="big">${p.pct}%</span></div><div class="bar"><i style="width:${p.pct}%"></i></div>
-<div class="g3" style="margin-top:12px">${[["Lidos",p.r],["Restantes",p.rem],["Total",TOTAL],["Concluídos",p.done+" livros"],["Em andamento",p.inp+" livros"],["Não iniciados",p.ns+" livros"]].map(x=>`<div><div class="big" style="font-size:17px">${x[1]}</div><div class="mut">${x[0]}</div></div>`).join("")}</div></div>
-<h2>Estatísticas</h2><div class="g3">${st("Lidos hoje",s.today)}${st("Últimos 7 dias",s.l7)}${st("Últimos 30 dias",s.l30)}${st("Média por dia corrido",s.cal.toFixed(1),"últimos 30 dias")}${st("Média por dia de leitura",s.rday.toFixed(1),"últimos 30 dias")}${st("Maior sequência",s.streak,"dias seguidos")}</div>
-<h2>Evolução acumulada</h2><div class="chips">${[[7,"7 dias"],[30,"30 dias"],[90,"90 dias"],[0,"Tudo"]].map(x=>`<button class="chip ${period===x[0]?"on":""}" onclick="period=${x[0]};render()">${x[1]}</button>`).join("")}</div>${chart()}
-${s.has?"":'<p class="sub">Estatísticas e gráfico são construídos conforme você registra leituras. Nenhum dado fictício é criado.</p>'}`}
-const fs2=d=>new Date(d).toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}),nf=x=>x.toFixed(1).replace(".",","),tile=(v,l)=>`<div class="t"><div class="v">${v}</div><div class="mut">${l}</div></div>`,sec=(t,s,tiles)=>`<h2>${t}</h2><p class="sub" style="margin:-4px 4px 8px">${s}</p><div class="card"><div class="g3">${tiles.join("")}</div></div>`;
-function goals(){const g=S.goal,p=prog(),pc=pace(),hd=hdr("Metas","Defina seu ritmo e acompanhe a previsão.","s1");
+<div class="nums">${cel(p.r,"Lidos")}${cel(p.rem,"Restantes")}${cel(TOTAL,"Total")}${cel(p.done,"Livros concluídos")}${cel(p.inp,"Em andamento")}${cel(p.ns,"Não iniciados")}</div></div>
+<h2>Dias de leitura</h2>${pontos()}
+<h2>Estatísticas</h2><div class="card"><div class="nums solta">${cel(s.today,"Lidos hoje")}${cel(s.l7,"Últimos 7 dias")}${cel(s.l30,"Últimos 30 dias")}${cel(nf(s.cal),"Média por dia corrido")}${cel(nf(s.rday),"Média por dia de leitura")}${cel(s.streak,"Maior sequência de dias")}</div></div>
+${s.antigas?`<p class="sub nota">${s.antigas===1?"1 capítulo registrado":s.antigas+" capítulos registrados"} de uma vez só: ${s.antigas===1?"conta":"contam"} no progresso, mas não como leitura do dia.</p>`:""}`}
+function goals(){const g=S.goal,p=prog(),pc=pace(),hd=hdr("Metas","Defina seu ritmo e acompanhe a previsão.");
   if(tmp.form||!g)return hd+goalForm();
   const rd=g.rd,tgt=g.date?new Date(g.date+"T23:59:59"):null,av=tgt?countDays(tgt,rd):0,req=tgt?(av>0?Math.ceil(p.rem/av):p.rem):null,nd=g.cpd?Math.ceil(p.rem/g.cpd):null,est=g.cpd&&p.rem?dateFor(nd,rd):null;
-  const dias={all:"todos os dias",weekdays:"dias úteis"}[rd[0]]||rd.map(d=>DL[DAYS.indexOf(d)]).join(", ");
-  let verdict="";if(est&&tgt)verdict=est<=tgt?"Lendo "+g.cpd+" por dia, você termina antes da data escolhida.":"Lendo "+g.cpd+" por dia, você termina depois da data escolhida. Para chegar na data, seriam "+req+" por dia.";
-  const rt=[tile(pc?nf(pc)+" cap./dia":"Sem dados","Quanto você lê hoje (média dos últimos 30 dias, nos dias em que lê)")];
-  if(pc&&g.cpd){const d=pc-g.cpd;rt.push(tile(nf(Math.abs(d))+" cap./dia",d>=0?"acima da sua meta diária":"abaixo da sua meta diária"))}
-  if(pc&&req!==null&&av>0){const d=pc-req;rt.push(tile(nf(Math.abs(d))+" cap./dia",d>=0?"acima do necessário para a data":"abaixo do necessário para a data"))}
-  if(pc&&p.rem)rt.push(tile(fs2(dateFor(Math.ceil(p.rem/pc),rd)),"Mantendo seu ritmo atual, você termina em"));
-  return hd+`<div class="card"><div class="row"><b>Sua meta</b><span><button class="chip" onclick="tmp.form=1;render()">Editar</button> <button class="chip" onclick="excluirMeta()">Excluir</button></span></div>
-<div class="big" style="margin-top:6px">Faltam ${p.rem} capítulos</div><div class="bar"><i style="width:${p.pct}%"></i></div><p class="mut">${p.pct}% da Bíblia lida · Você planeja ler ${dias}</p>${verdict?`<p class="msg"><b>${verdict}</b></p>`:""}</div>
-${tgt?sec("Meta por data","Quanto ler por dia para terminar na data escolhida.",[tile(fs2(g.date+"T12:00"),"Você quer terminar em"),tile(av+(av===1?" dia":" dias"),"Dias de leitura até lá"),tile(av>0?req+" cap./dia":"Data já passou","Para chegar na data, leia por dia")]):""}
-${g.cpd?sec("Meta por quantidade","Quando você termina lendo sempre a mesma quantidade por dia.",[tile(g.cpd+" cap./dia","Sua meta por dia"),tile(nd+(nd===1?" dia":" dias"),"Dias de leitura para terminar"),tile(est?fs2(est):"Concluída","Você termina em")]):""}
-${sec("Seu ritmo","Comparação com o que você realmente leu.",rt)}
-<details style="margin-top:18px"><summary class="mut" style="cursor:pointer">Simulação de cenários (não altera sua meta)</summary><div class="g4" style="margin-top:10px">${[3,4,5,6].map(k=>{const n=Math.ceil(p.rem/k);return tile(n+" dias","Lendo "+k+" cap./dia"+(p.rem?", termina em "+new Date(dateFor(n,rd)).toLocaleDateString("pt-BR"):""))}).join("")}</div></details>`}
+  const dias={all:"todos os dias",weekdays:"em dias úteis"}[rd[0]]||rd.map(d=>DL[DAYS.indexOf(d)]).join(", ");
+  let verdict="";if(est&&tgt)verdict=est<=tgt?`Lendo ${g.cpd} por dia, você termina antes da data escolhida.`:`Lendo ${g.cpd} por dia, você passa da data escolhida.${av>0?` Para chegar a tempo, leia ${req} por dia.`:""}`;
+  const dif=(d,a,b)=>Math.abs(d)<.05?"igual":nf(Math.abs(d))+(d>0?" "+a:" "+b);
+  return hd+`<div class="card"><div class="row"><b class="big">${p.rem?`Faltam ${capT(p.rem)}`:"Bíblia concluída"}</b><span class="big pc">${p.pct}%</span></div><div class="bar"><i style="width:${p.pct}%"></i></div>
+${verdict?`<p class="ver">${verdict}</p>`:""}<div class="pe"><span class="mut">Leitura ${dias}</span><span><button class="chip" onclick="tmp.form=1;render()">Editar</button> <button class="chip" onclick="excluirMeta()">Excluir</button></span></div></div>
+<h2>Seu plano</h2><div class="card lins">${tgt?lin(`Até ${fs2(g.date+"T12:00")}`,!p.rem?"Concluída":av>0?`${req} por dia`:"Data já passou",av>0?`${diasT(av)} de leitura até lá`:""):""}${g.cpd?lin(`Lendo ${g.cpd} por dia`,est?fs2(est):"Concluída",est?`Termina em ${diasT(nd)} de leitura`:""):""}</div>
+<h2>Seu ritmo</h2><div class="card lins">${pc?lin("Média atual",nf(pc)+" por dia","Nos dias em que você leu, últimos 30 dias")+(g.cpd?lin("Comparado à sua meta diária",dif(pc-g.cpd,"acima","abaixo")):"")+(req!==null&&av>0&&p.rem?lin("Comparado ao necessário para a data",dif(pc-req,"acima","abaixo")):"")+(p.rem?lin("Nesse ritmo, você termina em",fs2(dateFor(Math.ceil(p.rem/pc),rd))):""):'<p class="mut vz">Marque os capítulos nos dias em que ler, e a comparação com a meta aparece aqui.</p>'}</div>
+${p.rem?`<h2>E se eu ler…</h2><div class="card lins">${[3,4,5,6].map(k=>{const n=Math.ceil(p.rem/k);return`<div class="lin tri"><span>${k} por dia</span><span class="mut">${diasT(n)}</span><b>${fs2(dateFor(n,rd))}</b></div>`}).join("")}</div>`:""}`}
 function excluirMeta(){modal('<b>Excluir a meta?</b><p class="msg">Seu progresso de leitura continua salvo.</p>',[["Cancelar","o",()=>dlg.close()],["Excluir","d",()=>{S.goal=null;Store.save();dlg.close();render()}]])}
 function gs(){const g=S.goal||{};return{m:tmp.mode||(g.rd?(g.rd[0]==="all"?"all":g.rd[0]==="weekdays"?"weekdays":"custom"):"all"),cd:tmp.days||(g.rd&&!["all","weekdays"].includes(g.rd[0])?g.rd:["seg","ter","qua","qui","sex"])}}
 function cap(){const x=document.getElementById("gc"),y=document.getElementById("gd");if(x)tmp.cpd=x.value;if(y)tmp.gd=y.value}
 function gset(k,v){cap();tmp[k]=v;render()}
 function toggleDay(d){cap();const c=gs().cd;tmp.days=c.includes(d)?c.filter(x=>x!==d):[...c,d];tmp.mode="custom";render()}
 function goalForm(){const g=S.goal||{},{m,cd}=gs();
-  return`<div class="card"><p class="mut">Preencha um campo ou os dois.</p><label class="mut">Capítulos por dia</label><input id="gc" type="number" min="1" placeholder="Ex.: 4" value="${tmp.cpd??g.cpd??""}">
-<label class="mut" style="display:block;margin-top:10px">Concluir até</label><input id="gd" type="date" value="${tmp.gd??g.date??""}">
-<p class="mut">Dias de leitura</p><div class="chips">${[["all","Todos os dias"],["weekdays","Dias úteis"],["custom","Personalizado"]].map(x=>`<button class="chip ${m===x[0]?"on":""}" onclick="gset('mode','${x[0]}')">${x[1]}</button>`).join("")}</div>
-${m==="custom"?`<div class="chips">${DAYS.map((d,i)=>`<button class="chip ${cd.includes(d)?"on":""}" onclick="toggleDay('${d}')">${DL[i]}</button>`).join("")}</div>`:""}
-<p id="ge" class="msg" style="color:var(--dg)"></p><div style="display:flex;gap:8px"><button class="btn o" onclick="tmp={};render()">Cancelar</button><button class="btn" onclick="saveGoal()">Salvar meta</button></div></div>`}
+  return`<div class="card"><p class="mut" style="margin:0 0 12px">Preencha um campo ou os dois.</p>
+<div class="dois"><label><span class="mut">Capítulos por dia</span><input id="gc" type="number" inputmode="numeric" min="1" placeholder="Ex.: 4" value="${tmp.cpd??g.cpd??""}"></label><label><span class="mut">Concluir até</span><input id="gd" type="date" value="${tmp.gd??g.date??""}"></label></div>
+<p class="mut" style="margin:14px 0 6px">Dias de leitura</p><div class="seg">${[["all","Todos"],["weekdays","Dias úteis"],["custom","Escolher"]].map(x=>`<button aria-pressed="${m===x[0]}" onclick="gset('mode','${x[0]}')">${x[1]}</button>`).join("")}</div>
+${m==="custom"?`<div class="sete">${DAYS.map((d,i)=>`<button class="${cd.includes(d)?"on":""}" aria-pressed="${cd.includes(d)}" onclick="toggleDay('${d}')">${DL[i]}</button>`).join("")}</div>`:""}
+<p id="ge" class="msg" role="alert" style="color:var(--dg)"></p><div class="dois">${S.goal?'<button class="btn o" onclick="tmp={};render()">Cancelar</button>':""}<button class="btn" onclick="saveGoal()">Salvar meta</button></div></div>`}
 function saveGoal(){const {m,cd}=gs(),ge=document.getElementById("ge"),rd=m==="all"?["all"]:m==="weekdays"?["weekdays"]:cd,a=document.getElementById("gc").value,v=document.getElementById("gd").value,n=+a;
   if(m==="custom"&&!cd.length){ge.textContent="Selecione ao menos um dia.";return}
   if(!a&&!v){ge.textContent="Informe a quantidade por dia, a data, ou os dois.";return}

@@ -26,16 +26,40 @@ function proximo(){if(!Object.values(S.read).some(a=>a.length))return null;const
   const ini=BOOKS.find(x=>status(x)==="in_progress")||[...BOOKS].reverse().find(x=>rs(x.id).size),ult=u?[u.b,u.c]:[ini.id,Math.max(...S.read[ini.id])],b=ult[0];
   for(let i=0;i<BOOKS.length;i++){const k=BOOKS[(b+i)%BOOKS.length],s=rs(k.id);if(s.size>=k.ch)continue;
     let c=i===0?ult[1]+1:1;while(c<=k.ch&&s.has(c))c++;if(c>k.ch){c=1;while(s.has(c))c++}return{b:k,c,ult}}return null}
-function stats(){const m=marcas(),now=Date.now(),td=day(now),ago=n=>now-n*864e5;
+/* Registro de leituras antigas: um dia com mais de 30 capítulos não é leitura daquele dia.
+   Conta no progresso, mas fica fora do gráfico, das estatísticas e do ritmo.
+   Nesse dia, só valem os grupos pequenos (até 10), separados dos demais por 15 minutos ou mais. */
+const LIMITE_DIA=30;
+function leituras(){const dias={},fora=new Set();marcas().forEach(h=>(dias[day(h.d)]=dias[day(h.d)]||[]).push(h));
+  for(const k in dias){const d=dias[k];if(d.length<=LIMITE_DIA)continue;const o=[...d].sort((a,b)=>new Date(a.d)-new Date(b.d)),g=[];
+    o.forEach((h,i)=>{if(!i||new Date(h.d)-new Date(o[i-1].d)>=9e5)g.push([]);g[g.length-1].push(h)});
+    const bons=g.filter(x=>x.length<=10),n=bons.reduce((a,x)=>a+x.length,0),usa=n<=LIMITE_DIA?new Set(bons.flat()):new Set();
+    d.forEach(h=>{if(!usa.has(h))fora.add(h)})}
+  return marcas().filter(h=>!fora.has(h))}
+function stats(){const m=leituras(),now=Date.now(),td=day(now),ago=n=>now-n*864e5;
   const l7=m.filter(h=>new Date(h.d)>=ago(7)).length,m30=m.filter(h=>new Date(h.d)>=ago(30)),l30=m30.length;
   const rd=new Set(m30.map(h=>day(h.d))).size,all=[...new Set(m.map(h=>day(h.d)))].sort();let mx=all.length?1:0,cur=1;
   for(let i=1;i<all.length;i++){cur=Math.round((new Date(all[i])-new Date(all[i-1]))/864e5)===1?cur+1:1;mx=Math.max(mx,cur)}
-  return{today:m.filter(h=>day(h.d)===td).length,l7,l30,cal:l30/30,rday:rd?l30/rd:0,streak:mx,has:m.length>0}}
-function evolution(){const d={};S.hist.forEach(h=>{const k=day(h.d);d[k]=(d[k]||0)+(h.t==="mark"?1:-1)});let c=0;const pts=Object.keys(d).sort().map(k=>({k,c:c+=d[k]}));
-  if(!period)return pts;const cut=day(Date.now()-period*864e5);return pts.filter(p=>p.k>=cut)}
-function chart(){const p=evolution();if(!p.length)return'<div class="hint">Sem histórico suficiente ainda.</div>';
-  const W=320,H=140,mx=Math.max(...p.map(x=>x.c),1),mn=Math.min(...p.map(x=>x.c),0),X=i=>p.length>1?10+i*(W-20)/(p.length-1):W/2,Y=v=>H-14-(v-mn)/(mx-mn||1)*(H-28);
-  return`<div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${p.map((x,i)=>X(i)+","+Y(x.c)).join(" ")}"/>${p.length===1?`<circle cx="${X(0)}" cy="${Y(p[0].c)}" r="4" fill="var(--ac)"/>`:""}<text x="10" y="12" font-size="10" fill="var(--mf)">${mx} cap.</text><text x="10" y="${H-2}" font-size="10" fill="var(--mf)">${p[0].k.split("-").reverse().slice(0,2).join("/")}</text><text x="${W-10}" y="${H-2}" font-size="10" text-anchor="end" fill="var(--mf)">${p[p.length-1].k.split("-").reverse().slice(0,2).join("/")}</text></svg></div>`}
+  return{today:m.filter(h=>day(h.d)===td).length,l7,l30,cal:l30/30,rday:rd?l30/rd:0,streak:mx,has:m.length>0,antigas:marcas().length-m.length}}
+/* Gráfico de pontos: um por dia, mais forte quanto mais capítulos; sem leitura, sem ponto */
+const nivel=n=>n>=10?4:n>=6?3:n>=3?2:1,FORCA=[0,.38,.6,.8,1];
+const maisDias=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const capT=n=>n+(n===1?" capítulo":" capítulos");
+function porDia(){const o={};leituras().forEach(h=>{const k=day(h.d);o[k]=(o[k]||0)+1});return o}
+function verDia(k,n){const e=document.getElementById("gdia");if(e)e.textContent=new Date(k+"T12:00").toLocaleDateString("pt-BR",{weekday:"short",day:"numeric",month:"long"})+": "+(n?capT(n)+(n===1?" lido":" lidos"):"sem leitura")}
+/* bloco de semanas: colunas = semanas, linhas = domingo a sábado */
+function bloco(ini,semanas,desde,hoje,m){const C=12,X=24,Y=13;let s="",mes=-1;
+  for(let w=0;w<semanas;w++){const dom=maisDias(ini,w*7);if(dom.getMonth()!==mes){if(w<semanas-1&&(w||maisDias(dom,14).getMonth()===dom.getMonth()))s+=`<text x="${X+w*C}" y="8">${dom.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</text>`;mes=dom.getMonth()}
+    for(let i=0;i<7;i++){const d=maisDias(dom,i);if(d<desde||d>hoje)continue;const k=day(d),n=m[k]||0,x=X+w*C+6,y=Y+i*C+6;
+      s+=(n?`<circle cx="${x}" cy="${y}" r="4.7" fill="var(--ac)" fill-opacity="${FORCA[nivel(n)]}"/>`:`<circle cx="${x}" cy="${y}" r="1" fill="var(--mf)" fill-opacity=".45"/>`)+`<rect x="${x-6}" y="${y-6}" width="12" height="12" fill="transparent" onclick="verDia('${k}',${n})"/>`}}
+  return`<svg class="pts" viewBox="0 0 ${X+semanas*C} ${Y+7*C}" aria-hidden="true">${[["seg",1],["qua",3],["sex",5]].map(([t,i])=>`<text x="0" y="${Y+i*C+9}">${t}</text>`).join("")}${s}</svg>`}
+function pontos(){const m=porDia(),hoje=new Date();hoje.setHours(12,0,0,0);const dom=maisDias(hoje,-hoje.getDay()),per=[30,182,365].includes(S.prefs.per)?S.prefs.per:365;let g,desde;
+  if(per===30){desde=maisDias(hoje,-29);const ini=maisDias(desde,-desde.getDay());g=`<div class="cal">${DL.map(d=>`<small>${d[0]}</small>`).join("")}`;
+    for(let d=ini;d<=hoje;d=maisDias(d,1)){if(d<desde){g+="<i></i>";continue}const k=day(d),n=m[k]||0;g+=`<button aria-label="Dia ${d.getDate()}: ${n?capT(n):"sem leitura"}" onclick="verDia('${k}',${n})"${n?` class="l" style="--f:${FORCA[nivel(n)]*100}%"`:""}>${d.getDate()}</button>`}g+="</div>"}
+  else{const sem=per===365?52:26,ini=maisDias(dom,-(sem-1)*7);desde=ini;g="";for(let b=0;b<sem;b+=26)g+=bloco(maisDias(ini,b*7),26,desde,hoje,m)}
+  const d0=day(desde),ks=Object.keys(m).filter(k=>k>=d0),tot=ks.reduce((a,k)=>a+m[k],0);
+  return`<div class="card"><div class="seg" role="group" aria-label="Período">${[[30,"30 dias"],[182,"6 meses"],[365,"1 ano"]].map(x=>`<button aria-pressed="${per===x[0]}" onclick="S.prefs.per=${x[0]};Store.save();render()">${x[1]}</button>`).join("")}</div>${g}
+<div class="leg"><span id="gdia" role="status">${ks.length?`${ks.length} ${ks.length===1?"dia":"dias"} com leitura, ${capT(tot)}`:"Marque um capítulo e o primeiro ponto aparece aqui."}</span><span class="esc" aria-hidden="true">menos ${[1,2,3,4].map(i=>`<i style="opacity:${FORCA[i]}"></i>`).join("")} mais</span></div></div>`}
 // ===== Metas =====
 function isDay(d,rd){if(!rd||!rd.length||rd[0]==="all")return true;if(rd[0]==="weekdays")return d.getDay()>0&&d.getDay()<6;return rd.includes(DAYS[d.getDay()])}
 function countDays(to,rd){const c=new Date();c.setHours(0,0,0,0);let n=0;while(c<=to){if(isDay(c,rd))n++;c.setDate(c.getDate()+1)}return n}

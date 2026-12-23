@@ -7,7 +7,7 @@ const Store={
 };
 /* pede ao sistema para não apagar os dados do app quando faltar espaço */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
-let S=Store.load(),tab="home",openB=null,period=30,busy=false,tmp={};
+let S=Store.load(),tab="home",openB=null,busy=false,tmp={};
 const day=d=>new Date(d).toLocaleDateString("sv");
 const $=h=>h;const rs=id=>new Set(S.read[id]||[]);
 function setRead(id,set){S.read[id]=[...set].sort((a,b)=>a-b)}
