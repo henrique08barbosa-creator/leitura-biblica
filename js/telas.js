@@ -3,14 +3,19 @@ const TABS=[["home","Biblioteca"],["goal","Metas"],["prog","Progresso"],["cfg","
 function render(){document.documentElement.dataset.theme=S.prefs.theme==="auto"?"":S.prefs.theme;
   nav.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="if(tab!=='${t[0]}')POSE=(POSE+1)%3;tab='${t[0]}';render();scrollTo(0,0);if(tab==='home')Ov.falar(MSG.t)"><b>${ic(t[0],tab===t[0])}</b>${t[1]}</button>`).join("");
   app.innerHTML={home,prog:progress,goal:goals,cfg:settings}[tab]();Ov.monta()}
-function abrirLivro(id){openB=id;if(S.prefs.filter!=="all"&&S.prefs.filter!==status(BOOKS[id]))S.prefs.filter="all";render();const e=document.getElementById("livro"+id);if(e)e.scrollIntoView({block:"start"})}
+function abrirLivro(id){openB=id;const k=BOOKS[id].nt?"nt":"at";if(fechado(k))S.prefs.fechado={...S.prefs.fechado,[k]:false};if(S.prefs.filter!=="all"&&S.prefs.filter!==status(BOOKS[id]))S.prefs.filter="all";render();const e=document.getElementById("livro"+id);if(e)e.scrollIntoView({block:"start"})}
 function continuar(){const p=proximo();if(!p)return"";
   return`<button class="cont" aria-label="Último lido: ${rf(...p.ult)}. Abrir ${p.b.name}" onclick="abrirLivro(${p.b.id})"><span class="mut">Último lido</span><b>${rf(...p.ult)}</b><span class="mut" aria-hidden="true">›</span></button>`}
+/* Antigo e Novo Testamento abrem e fecham; a escolha fica salva */
+const fechado=k=>!!(S.prefs.fechado&&S.prefs.fechado[k]);
+function alterna(k){S.prefs.fechado={...S.prefs.fechado,[k]:!fechado(k)};Store.save();render()}
+function secao(k,titulo,nt,livros){const f=fechado(k),bs=BOOKS.filter(b=>b.nt===nt),c=bs.filter(b=>status(b)==="completed").length;
+  return`<h2 class="sec"><button aria-expanded="${!f}" onclick="alterna('${k}')"><span>${titulo}</span><small>${c} de ${bs.length} livros lidos</small><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>${f?"":livros}`}
 function home(){const F=[["all","Todos"],["not_started","Não iniciados"],["in_progress","Em andamento"],["completed","Concluídos"]];
   const de=nt=>BOOKS.filter(b=>b.nt===nt&&(S.prefs.filter==="all"||status(b)===S.prefs.filter)&&!(S.prefs.hide&&status(b)==="completed")).map(card).join(""),a=de(false),n=de(true);
   return`<div class="marca">BibleTrack</div>${msgCard()}${continuar()}<h1>Biblioteca</h1>
 <div class="chips">${F.map(f=>`<button class="chip ${S.prefs.filter===f[0]?"on":""}" onclick="S.prefs.filter='${f[0]}';Store.save();render()">${f[1]}</button>`).join("")}<button class="chip ${S.prefs.hide?"on":""}" onclick="S.prefs.hide=!S.prefs.hide;Store.save();render()">Ocultar concluídos</button></div>
-${a?`<h2>Antigo Testamento</h2>${a}`:""}${n?`<h2>Novo Testamento</h2>${n}`:""}${a||n?"":'<div class="hint">Nenhum livro corresponde a este filtro.</div>'}`}
+${a?secao("at","Antigo Testamento",false,a):""}${n?secao("nt","Novo Testamento",true,n):""}${a||n?"":'<div class="hint">Nenhum livro corresponde a este filtro.</div>'}`}
 function card(b){const s=rs(b.id),n=s.size,p=Math.round(n/b.ch*100),o=openB===b.id,full=n>=b.ch;
   return`<div class="card book" id="livro${b.id}"><button class="fin ${full?"on":""}" title="${full?"Livro lido inteiro":"Marcar o livro inteiro como lido"}" aria-label="${full?"Livro lido inteiro":"Marcar o livro inteiro como lido"}" onclick="markAll(${b.id})">✓</button><button class="bh" onclick="openB=${o?"null":b.id};render()"><b>${b.name}</b><div class="mut">${n} de ${b.ch} capítulos lidos — ${p}%</div><div class="bar"><i style="width:${p}%"></i></div></button>${o?`
 <div class="qk">${[1,4,10].map(k=>`<button class="chip" onclick="shortcut(${b.id},${k})">+${k}</button>`).join("")}<button class="chip w" onclick="askLast(${b.id})">✎ Último capítulo</button></div>

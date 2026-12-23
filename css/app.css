@@ -84,3 +84,9 @@ button{touch-action:manipulation}
 .cont{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:8px 0 0;padding:6px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card);cursor:pointer;text-align:left;font-size:14px}
 .cont b{flex:1;min-width:0}
 .cont .mut:last-child{font-size:18px;line-height:1}
+.sec{margin:12px 0 6px}
+.sec button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;text-align:left}
+.sec span{flex:1}
+.sec small{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none}
+.sec svg{flex:none;transition:transform .2s}
+.sec [aria-expanded=false] svg{transform:rotate(-90deg)}

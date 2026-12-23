@@ -1,5 +1,5 @@
 // Deixa o app funcionar sem internet. Ao mudar qualquer arquivo, aumente VERSAO para os aparelhos atualizarem.
-const VERSAO="bibletrack-5";
+const VERSAO="bibletrack-6";
 const ARQUIVOS=[
  "./",
  "css/app.css",
