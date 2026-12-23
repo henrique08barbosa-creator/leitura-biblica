@@ -1,0 +1,9 @@
+// ===== Ícones das abas: mesma grade (24), mesmo traço (1.8), cantos arredondados =====
+/* [normal, aba aberta]. A aba aberta usa a mesma forma, com um preenchimento leve. */
+const ICONES={
+home:[`<path d="M6.7 3.5H18a1.5 1.5 0 0 1 1.5 1.5v15.5H6.7a2.2 2.2 0 0 1-2.2-2.2V5.7a2.2 2.2 0 0 1 2.2-2.2z"/><path d="M4.5 18.3a2.2 2.2 0 0 1 2.2-2.2h12.8M12.5 3.5v6.2l2-1.5 2 1.5V3.5"/>`,`<path fill="currentColor" fill-opacity=".28" d="M6.7 3.5H18a1.5 1.5 0 0 1 1.5 1.5v15.5H6.7a2.2 2.2 0 0 1-2.2-2.2V5.7a2.2 2.2 0 0 1 2.2-2.2z"/><path d="M4.5 18.3a2.2 2.2 0 0 1 2.2-2.2h12.8M12.5 3.5v6.2l2-1.5 2 1.5V3.5"/>`],
+goal:[`<path d="M3 20.3 11.2 9a1 1 0 0 1 1.6 0L21 20.3z"/><path d="M12 8.6V3.2h4.8l-1.4 1.7 1.4 1.7H12M8.7 12.6l1.9 1.5 1.4-1.3 1.4 1.3 1.9-1.5"/>`,`<path fill="currentColor" fill-opacity=".28" d="M3 20.3 11.2 9a1 1 0 0 1 1.6 0L21 20.3z"/><path d="M12 8.6V3.2h4.8l-1.4 1.7 1.4 1.7H12M8.7 12.6l1.9 1.5 1.4-1.3 1.4 1.3 1.9-1.5"/>`],
+prog:[`<rect  x="3.5" y="14" width="4" height="6.3" rx="1.1"/><rect  x="10" y="9" width="4" height="11.3" rx="1.1"/><rect  x="16.5" y="4" width="4" height="16.3" rx="1.1"/>`,`<rect fill="currentColor" fill-opacity=".28" x="3.5" y="14" width="4" height="6.3" rx="1.1"/><rect fill="currentColor" fill-opacity=".28" x="10" y="9" width="4" height="11.3" rx="1.1"/><rect fill="currentColor" fill-opacity=".28" x="16.5" y="4" width="4" height="16.3" rx="1.1"/>`],
+cfg:[`<path d="M3.5 8h8.7M17.8 8h2.7M3.5 16h2.7M11.8 16h8.7"/><circle  cx="15" cy="8" r="2.7"/><circle  cx="9" cy="16" r="2.7"/>`,`<path d="M3.5 8h8.7M17.8 8h2.7M3.5 16h2.7M11.8 16h8.7"/><circle fill="currentColor" fill-opacity=".28" cx="15" cy="8" r="2.7"/><circle fill="currentColor" fill-opacity=".28" cx="9" cy="16" r="2.7"/>`]
+};
+const ic=(k,on)=>`<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k][on?1:0]}</svg>`;
